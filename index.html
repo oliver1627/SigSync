@@ -69,7 +69,7 @@
         <div id="loginError" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Work Email</label>
-          <input type="email" id="loginEmail" required placeholder="admin@icavictoria.org" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="email" id="loginEmail" required placeholder="xxxx@icavictoria.org" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
@@ -78,11 +78,6 @@
         <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
           Sign In to SigSync
         </button>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
-          <div class="font-bold text-slate-800">Default Admin Credentials:</div>
-          <div>Email: <code class="code-font font-semibold text-indigo-700">admin@icavictoria.org</code></div>
-          <div>Password: <code class="code-font font-semibold text-indigo-700">admin123</code></div>
-        </div>
       </form>
     </div>
   </div>
@@ -1213,7 +1208,7 @@
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let cachedIcaLogoPng = '';
     let authUsers = JSON.parse(localStorage.getItem('sigsync_users') || 'null') || [
-      { id: 'a1', name: 'Oliver De Ocampo', email: 'admin@icavictoria.org', password: 'admin123', role: 'Admin' },
+      { id: 'a1', name: 'Oliver De Ocampo', email: 'odeocampo@icavictoria.org', password: 'Oliver.1234', role: 'Admin' },
     ];
     let currentUser = JSON.parse(sessionStorage.getItem('sigsync_session') || 'null');
 
@@ -1263,7 +1258,7 @@
       const errBox = document.getElementById('loginError');
       const user = authUsers.find(u => u.email.toLowerCase() === email && u.password === pass);
       if (!user) {
-        errBox.textContent = 'Invalid email or password. Try admin@icavictoria.org / admin123';
+        errBox.textContent = 'Invalid email or password. Try xxxx@icavictoria.org / admin123';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1839,7 +1834,7 @@
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${u.role === 'Admin' ? 'bg-rose-50 text-rose-700' : 'bg-indigo-50 text-indigo-700'}">${escapeHtml(u.role)}</span></td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
             <button type="button" onclick="openResetPasswordModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1 transition">Reset Password</button>
-            ${u.email === 'admin@icavictoria.org' ? '<span class="text-[11px] text-slate-400">Primary</span>' : `<button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Delete</button>`}
+            ${u.email === 'odeocampo@icavictoria.org' ? '<span class="text-[11px] text-slate-400">Primary</span>' : `<button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Delete</button>`}
           </td>
         </tr>
       `).join('');
