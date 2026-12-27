@@ -4,8 +4,8 @@
       "azureActiveDirectory": {
         "registration": {
           "openIdIssuer": "https://login.microsoftonline.com/fc582bf-b74f-4c18-9f96-a2318ecea69a/v2.0",
-          "clientIdSettingName": "AZURE_CLIENT_ID",
-          "clientSecretSettingName": "AZURE_CLIENT_SECRET"
+          "clientIdSettingName": "8299a439-e211-49ba-bfd7-147666a13b3d",
+          "clientSecretSettingName": "PI~8Q~DFFLMOVNvIwfLbfCWlX4oDEbKHqM2HhcEF"
         }
       }
     }
