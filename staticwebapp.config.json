@@ -3,9 +3,9 @@
     "identityProviders": {
       "azureActiveDirectory": {
         "registration": {
-          "openIdIssuer": "https://login.microsoftonline.com/fcc582bf-b74f-4c18-9f96-a2318ecea69a/v2.0",
-          "clientIdSettingName": "AZURE_CLIENT_ID",
-          "clientSecretSettingName": "AZURE_CLIENT_SECRET"
+          "openIdIssuer": "https://login.microsoftonline.com/",
+          "clientIdSettingName": "",
+          "clientSecretSettingName": ""
         }
       }
     }
