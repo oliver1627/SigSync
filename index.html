@@ -480,6 +480,10 @@
                     <option value="text-only">5. Text-Only CTA Strip (No Image)</option>
                     <option value="stacked">6. Stacked: Top Image / Bottom CTA Bar</option>
                     <option value="compact-strip">7. Compact Inline Pill Bar</option>
+                    <option value="text-over-image">8. Text Over Image</option>
+                    <option value="image-top">9. Image Top / Text Bottom</option>
+                    <option value="image-bottom">10. Text Top / Image Bottom</option>
+                    <option value="image-only">11. Image Only</option>
                   </select>
                 </div>
                 <div>
@@ -717,17 +721,6 @@
                   </button>
                 </div>
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
-                <div class="font-bold text-slate-800">Illustrator / Photoshop Export Checklist</div>
-                <div>&bull; Logo: <strong>PNG-24 @ 2x</strong> (360&times;244 px, transparent)</div>
-                <div>&bull; 4:1 Banner: <strong>1200&times;300 px</strong>, sRGB (&lt;150 KB)</div>
-                <div>&bull; Fonts: Pair <em>Source Sans 3</em> with <em>Arial</em></div>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <a href="https://new.express.adobe.com/" target="_blank" rel="noopener" class="text-center px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-[11px] font-semibold text-slate-700">Express</a>
-                <a href="https://color.adobe.com/" target="_blank" rel="noopener" class="text-center px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-[11px] font-semibold text-slate-700">Color</a>
-                <a href="https://fonts.adobe.com/" target="_blank" rel="noopener" class="text-center px-2 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-[11px] font-semibold text-slate-700">Fonts</a>
-              </div>
             </div>
           </div>
 
@@ -832,24 +825,43 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Office 365 Integration Hub</h1>
-          <p class="text-xs text-slate-500">Connect Microsoft Entra ID and deploy your live signature via Graph API or Exchange Online PowerShell.</p>
+          <p class="text-xs text-slate-500">Connect a secure backend to Microsoft Entra ID, sync users, and deploy signatures to Microsoft 365.</p>
         </div>
-        <button onclick="runConnectionDiagnostics()" id="btnTestConn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">Test Connection</button>
+        <span id="integrationStatus" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">Backend not configured</span>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <button onclick="setIntegrationMode('graph')" id="modeCard-graph" class="text-left p-4 rounded-xl border-2 transition bg-white shadow-xs">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Option A &middot; Client-Side</div>
-          <div class="text-sm font-bold text-slate-900">Microsoft Graph API &amp; Outlook Add-in</div>
-        </button>
-        <button onclick="setIntegrationMode('powershell')" id="modeCard-powershell" class="text-left p-4 rounded-xl border-2 transition bg-white shadow-xs">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">Option B &middot; Server-Side</div>
-          <div class="text-sm font-bold text-slate-900">Exchange Online PowerShell (<code class="code-font">New-TransportRule</code>)</div>
-        </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+          <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center text-xs font-bold mb-3">1</div>
+          <div class="text-sm font-bold text-slate-900">Register Entra App</div>
+          <p class="text-[11px] text-slate-500 mt-1">Create an app registration and grant Microsoft Graph permissions.</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+          <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center text-xs font-bold mb-3">2</div>
+          <div class="text-sm font-bold text-slate-900">Configure Backend</div>
+          <p class="text-[11px] text-slate-500 mt-1">Keep tenant IDs and secrets on a secure server, never in browser code.</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+          <div class="w-7 h-7 rounded-lg bg-violet-50 text-violet-700 flex items-center justify-center text-xs font-bold mb-3">3</div>
+          <div class="text-sm font-bold text-slate-900">Sign in &amp; Sync</div>
+          <p class="text-[11px] text-slate-500 mt-1">Authenticate with Microsoft and import users from Entra ID.</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold mb-3">4</div>
+          <div class="text-sm font-bold text-slate-900">Deploy Signatures</div>
+          <p class="text-[11px] text-slate-500 mt-1">Use Graph or Exchange Online to deploy the generated signature.</p>
+        </div>
       </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
-            <h2 class="text-sm font-bold text-slate-900">Entra ID App Configuration</h2>
+            <h2 class="text-sm font-bold text-slate-900">Secure Backend Configuration</h2>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Backend API Base URL</label>
+              <input type="url" id="m365ApiUrl" placeholder="https://api.your-domain.com" oninput="updateM365Config('apiUrl', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
+              <p class="text-[10px] text-slate-500 mt-1">Expected endpoints: <span class="code-font">GET /api/health</span>, <span class="code-font">GET /api/microsoft/users</span></p>
+            </div>
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Directory (Tenant) ID</label>
               <input type="text" id="m365TenantId" oninput="updateM365Config('tenantId', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
@@ -858,13 +870,39 @@
               <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Application (Client) ID</label>
               <input type="text" id="m365ClientId" oninput="updateM365Config('clientId', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="runConnectionDiagnostics()" id="btnTestConn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Test Backend</button>
+              <button onclick="connectM365()" id="btnConnectM365" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Sign in with Microsoft</button>
+            </div>
           </div>
+
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-            <h2 class="text-sm font-bold text-slate-900 mb-3">Connection Diagnostics</h2>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-bold text-slate-900">Entra ID User Sync</h2>
+              <button onclick="syncEntraId()" id="btnSyncEntraHub" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Sync Users</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Imports users from the secure backend and updates the Team Directory.</p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">Integration Readiness</h2>
             <div class="space-y-2" id="diagnosticsList"></div>
           </div>
         </div>
+
         <div class="lg:col-span-7">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            <button onclick="setIntegrationMode('graph')" id="modeCard-graph" class="text-left p-4 rounded-xl border-2 transition bg-white shadow-xs">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">Microsoft Graph</div>
+              <div class="text-sm font-bold text-slate-900">Secure backend API</div>
+              <p class="text-[11px] text-slate-500 mt-1">Recommended for user sync and automated deployment.</p>
+            </button>
+            <button onclick="setIntegrationMode('powershell')" id="modeCard-powershell" class="text-left p-4 rounded-xl border-2 transition bg-white shadow-xs">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">Exchange Online</div>
+              <div class="text-sm font-bold text-slate-900">PowerShell deployment</div>
+              <p class="text-[11px] text-slate-500 mt-1">Generate a transport-rule script for tenant-wide signatures.</p>
+            </button>
+          </div>
           <div class="bg-slate-900 rounded-xl border border-slate-800 shadow-sm overflow-hidden flex flex-col h-full">
             <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between gap-2">
               <span id="scriptFileTitle" class="text-xs font-semibold text-slate-300 code-font">deploy-ica-signature.ps1</span>
@@ -1009,6 +1047,75 @@
         <button onclick="closeUserPreviewModal()" class="px-4 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
         <button id="upModalLoadBtn" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white">Load in Designer</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ======================= CAMPAIGN MODAL ======================= -->
+  <div id="campaignModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="campaignModalTitle" class="text-base font-bold text-slate-900">Create New Campaign</h3>
+          <p class="text-xs text-slate-500">Add a banner campaign for a department.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
+            <svg id="cmImagePlaceholder" class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.5-4.5 3 3L15 11l5 5M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+            </svg>
+            <img id="cmImagePreview" class="hidden w-full h-full object-cover" alt="Campaign image preview" />
+          </div>
+          <label for="cmImage" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold cursor-pointer transition">
+            Upload
+          </label>
+          <input type="file" id="cmImage" accept="image/*" onchange="previewCampaignImage(event)" class="hidden" />
+          <input type="hidden" id="cmImageData" />
+          <button type="button" onclick="closeCampaignModal()" class="p-1 text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        </div>
+      </div>
+      <form id="campaignForm" onsubmit="saveCampaignForm(event)" class="p-5 space-y-3">
+        <input type="hidden" id="cmEditId" />
+        <div>
+          <label for="cmName" class="block text-xs font-semibold text-slate-600 mb-1">Campaign Name</label>
+          <input type="text" id="cmName" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="cmHeadline" class="block text-xs font-semibold text-slate-600 mb-1">Headline</label>
+          <input type="text" id="cmHeadline" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cmCta" class="block text-xs font-semibold text-slate-600 mb-1">CTA Text</label>
+            <input type="text" id="cmCta" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="cmDept" class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+            <input type="text" id="cmDept" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="cmUrl" class="block text-xs font-semibold text-slate-600 mb-1">Target URL</label>
+          <input type="url" id="cmUrl" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cmStart" class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+            <input type="date" id="cmStart" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="cmEnd" class="block text-xs font-semibold text-slate-600 mb-1">End Date</label>
+            <input type="date" id="cmEnd" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="cmColor" class="block text-xs font-semibold text-slate-600 mb-1">Banner Color</label>
+          <input type="color" id="cmColor" value="#4f46e5" class="w-full h-10 rounded-lg border border-slate-200 cursor-pointer p-1 bg-white" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeCampaignModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="cmSubmitBtn" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save Campaign</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1245,12 +1352,14 @@
       ],
       integration: {
         mode: 'powershell',
-        tenantId: '8a4f2c10-9e3b-4d7a-b1c2-5f6e7d8c9b0a',
-        clientId: '3c7e1a90-4b2d-4e8f-9a1c-7d5e3f2a1b8c',
+        apiUrl: '',
+        tenantId: '',
+        clientId: '',
+        connectionStatus: 'Backend not configured',
         diagnostics: [
-          { label: 'Entra ID OAuth 2.0 Tenant Auth', status: 'pass', detail: 'Verified via v2.0 endpoint' },
-          { label: 'Exchange Online PowerShell', status: 'pass', detail: 'New-TransportRule ready' },
-          { label: 'Attribute Schema Mapping', status: 'pass', detail: '7/7 standard attributes mapped' },
+          { label: 'Secure backend API', status: 'pending', detail: 'Add the backend API base URL' },
+          { label: 'Microsoft sign-in', status: 'pending', detail: 'Authentication is handled by the backend' },
+          { label: 'Entra ID user sync', status: 'pending', detail: 'Requires a configured backend endpoint' },
         ],
       },
       directory: [
@@ -1848,18 +1957,48 @@
           </div>
         ` : '';
 
+        const bannerTextHtml = `
+          ${headlineHtml ? `<div style="font-size:${b.fontSize}px;line-height:1.3;${textFx}">${headlineHtml}</div>` : ''}
+          ${(b.showSubline && b.subline) ? `<div style="font-size:12px;font-weight:700;margin-top:4px;">${escapeHtml(b.subline)}</div>` : ''}
+          ${ctaBtn}
+          ${b.tagline ? `<div style="font-size:11px;margin-top:6px;opacity:0.85;">${escapeHtml(b.tagline)}</div>` : ''}
+        `;
+
         if (b.imageMode === 'full' && imgSrc) {
           bannerHtml = `<table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;"><tr><td><a href="${escapeHtml(targetUrl)}"${linkTarget}><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.headline || 'Banner')}" style="width:100%;display:block;border-radius:${b.borderRadius}px;${bBorder}" /></a></td></tr></table>`;
+        } else if (b.imageMode === 'image-only' && imgSrc) {
+          bannerHtml = `<table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;"><tr><td><a href="${escapeHtml(targetUrl)}"${linkTarget}><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.headline || 'Banner')}" style="width:100%;display:block;border-radius:${b.borderRadius}px;${bBorder}" /></a></td></tr></table>`;
+        } else if (b.imageMode === 'text-over-image' && imgSrc) {
+          bannerHtml = `
+            <table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;background-color:${b.bgColor};background-image:url('${escapeHtml(imgSrc)}');background-size:cover;background-position:center;border-radius:${b.borderRadius}px;${bBorder}font-family:${bFont};">
+              <tr>
+                <td valign="middle" style="padding:28px 24px;color:${b.textColor};background-color:rgba(15,23,42,.38);">
+                  ${bannerTextHtml}
+                </td>
+              </tr>
+            </table>
+          `;
+        } else if (b.imageMode === 'image-top' && imgSrc) {
+          bannerHtml = `
+            <table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;background-color:${b.bgColor};border-radius:${b.borderRadius}px;${bBorder}font-family:${bFont};">
+              <tr><td><img src="${escapeHtml(imgSrc)}" alt="Banner" style="width:100%;display:block;border-radius:${b.borderRadius}px ${b.borderRadius}px 0 0;" /></td></tr>
+              <tr><td style="padding:12px 16px;color:${b.textColor};">${bannerTextHtml}</td></tr>
+            </table>
+          `;
+        } else if (b.imageMode === 'image-bottom' && imgSrc) {
+          bannerHtml = `
+            <table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;background-color:${b.bgColor};border-radius:${b.borderRadius}px;${bBorder}font-family:${bFont};">
+              <tr><td style="padding:12px 16px;color:${b.textColor};">${bannerTextHtml}</td></tr>
+              <tr><td><img src="${escapeHtml(imgSrc)}" alt="Banner" style="width:100%;display:block;border-radius:0 0 ${b.borderRadius}px ${b.borderRadius}px;" /></td></tr>
+            </table>
+          `;
         } else {
           bannerHtml = `
             <table cellpadding="0" cellspacing="0" border="0" style="width:${b.width}px;max-width:100%;margin-top:12px;background-color:${b.bgColor};border-radius:${b.borderRadius}px;${bBorder}font-family:${bFont};">
               <tr>
                 ${(b.imageMode === 'split-left' && imgSrc) ? `<td valign="middle" style="padding:10px;width:140px;"><img src="${escapeHtml(imgSrc)}" alt="Banner" style="width:100%;border-radius:6px;display:block;" /></td>` : ''}
                 <td valign="middle" style="padding:12px 16px;color:${b.textColor};">
-                  ${headlineHtml ? `<div style="font-size:${b.fontSize}px;line-height:1.3;${textFx}">${headlineHtml}</div>` : ''}
-                  ${(b.showSubline && b.subline) ? `<div style="font-size:12px;font-weight:700;margin-top:4px;">${escapeHtml(b.subline)}</div>` : ''}
-                  ${ctaBtn}
-                  ${b.tagline ? `<div style="font-size:11px;margin-top:6px;opacity:0.85;">${escapeHtml(b.tagline)}</div>` : ''}
+                  ${bannerTextHtml}
                 </td>
                 ${(b.imageMode !== 'split-left' && b.imageMode !== 'text-only' && imgSrc) ? `<td valign="middle" style="padding:10px;width:140px;"><img src="${escapeHtml(imgSrc)}" alt="Banner" style="width:100%;border-radius:6px;display:block;" /></td>` : ''}
               </tr>
@@ -2091,27 +2230,104 @@
         ['Clicks', clk.toLocaleString()],
         ['Average CTR', `${impr ? ((clk / impr) * 100).toFixed(2) : '0.00'}%`],
       ].map(([l, v]) => `<div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs"><div class="text-xs text-slate-500">${l}</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${v}</div></div>`).join('');
-      document.getElementById('campaignsTableBody').innerHTML = state.campaigns.map(c => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(c.name)}</td><td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(c.department)}</td><td class="py-3 px-4 text-xs text-slate-500">${c.startDate} → ${c.endDate}</td><td class="py-3 px-4 text-right text-xs font-semibold">${c.impressions.toLocaleString()}</td><td class="py-3 px-4 text-right text-xs font-semibold">${c.clicks.toLocaleString()}</td><td class="py-3 px-4 text-right text-xs font-bold text-indigo-700">${((c.clicks / c.impressions) * 100).toFixed(2)}%</td><td class="py-3 px-4 text-right"><button onclick="applyCampaign('${c.id}')" class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-semibold">Apply</button></td></tr>`).join('');
+      document.getElementById('campaignsTableBody').innerHTML = state.campaigns.map(c => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(c.name)}</td><td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(c.department)}</td><td class="py-3 px-4 text-xs text-slate-500">${c.startDate} → ${c.endDate}</td><td class="py-3 px-4 text-right text-xs font-semibold">${c.impressions.toLocaleString()}</td><td class="py-3 px-4 text-right text-xs font-semibold">${c.clicks.toLocaleString()}</td><td class="py-3 px-4 text-right text-xs font-bold text-indigo-700">${((c.clicks / c.impressions) * 100).toFixed(2)}%</td><td class="py-3 px-4 text-right whitespace-nowrap"><button onclick="editCampaign('${c.id}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold mr-1">Edit</button><button onclick="applyCampaign('${c.id}')" class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-semibold">Apply</button></td></tr>`).join('');
     }
     function applyCampaign(id) {
       const c = state.campaigns.find(x => x.id === id);
       if (!c) return;
-      Object.assign(state.banner, { enabled: true, headline: c.headline, ctaText: c.ctaText, targetUrl: c.targetUrl });
+      Object.assign(state.banner, { enabled: true, headline: c.headline, ctaText: c.ctaText, targetUrl: c.targetUrl, dataUrl: c.imageData || '' });
       state.design.accentColor = c.bgColor;
       bindInputs(); switchTab('designer'); showToast(`Applied ${c.name}`, 'success');
     }
-    function openCampaignModal() { document.getElementById('campaignModal').classList.remove('hidden'); document.getElementById('campaignModal').classList.add('flex'); }
+    function resetCampaignImage() {
+      document.getElementById('cmImage').value = '';
+      document.getElementById('cmImageData').value = '';
+      document.getElementById('cmImagePreview').classList.add('hidden');
+      document.getElementById('cmImagePreview').removeAttribute('src');
+      document.getElementById('cmImagePlaceholder').classList.remove('hidden');
+    }
+    function previewCampaignImage(e) {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        resetCampaignImage();
+        showToast('Please choose an image file.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        document.getElementById('cmImageData').value = dataUrl;
+        const preview = document.getElementById('cmImagePreview');
+        preview.src = dataUrl;
+        preview.classList.remove('hidden');
+        document.getElementById('cmImagePlaceholder').classList.add('hidden');
+        showToast('Campaign image preview ready!', 'success');
+      };
+      reader.onerror = () => {
+        resetCampaignImage();
+        showToast('Could not read the selected image.', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
+    function openCampaignModal() {
+      document.getElementById('campaignForm').reset();
+      resetCampaignImage();
+      document.getElementById('cmEditId').value = '';
+      document.getElementById('campaignModalTitle').textContent = 'Create New Campaign';
+      document.getElementById('cmSubmitBtn').textContent = 'Save Campaign';
+      document.getElementById('campaignModal').classList.remove('hidden');
+      document.getElementById('campaignModal').classList.add('flex');
+    }
+    function editCampaign(id) {
+      const c = state.campaigns.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('campaignForm').reset();
+      resetCampaignImage();
+      document.getElementById('cmEditId').value = c.id;
+      document.getElementById('cmName').value = c.name;
+      document.getElementById('cmHeadline').value = c.headline;
+      document.getElementById('cmCta').value = c.ctaText;
+      document.getElementById('cmDept').value = c.department;
+      document.getElementById('cmUrl').value = c.targetUrl;
+      document.getElementById('cmStart').value = c.startDate;
+      document.getElementById('cmEnd').value = c.endDate;
+      document.getElementById('cmColor').value = c.bgColor;
+      document.getElementById('cmImageData').value = c.imageData || '';
+      if (c.imageData) {
+        const preview = document.getElementById('cmImagePreview');
+        preview.src = c.imageData;
+        preview.classList.remove('hidden');
+        document.getElementById('cmImagePlaceholder').classList.add('hidden');
+      }
+      document.getElementById('campaignModalTitle').textContent = 'Edit Campaign';
+      document.getElementById('cmSubmitBtn').textContent = 'Update Campaign';
+      document.getElementById('campaignModal').classList.remove('hidden');
+      document.getElementById('campaignModal').classList.add('flex');
+    }
     function closeCampaignModal() { document.getElementById('campaignModal').classList.add('hidden'); document.getElementById('campaignModal').classList.remove('flex'); }
     function saveCampaignForm(e) {
       e.preventDefault();
-      state.campaigns.unshift({
-        id: 'c' + Date.now(), name: document.getElementById('cmName').value.trim(),
+      const editId = document.getElementById('cmEditId').value;
+      const campaign = {
+        id: editId || 'c' + Date.now(), name: document.getElementById('cmName').value.trim(),
         headline: document.getElementById('cmHeadline').value.trim(), ctaText: document.getElementById('cmCta').value.trim(),
         targetUrl: document.getElementById('cmUrl').value.trim(), department: document.getElementById('cmDept').value,
         startDate: document.getElementById('cmStart').value, endDate: document.getElementById('cmEnd').value,
-        bgColor: document.getElementById('cmColor').value, impressions: 1000, clicks: 45,
-      });
-      closeCampaignModal(); renderCampaigns(); showToast('Campaign saved!', 'success');
+        bgColor: document.getElementById('cmColor').value, imageData: document.getElementById('cmImageData').value,
+        impressions: 1000, clicks: 45,
+      };
+      if (editId) {
+        const index = state.campaigns.findIndex(c => c.id === editId);
+        if (index !== -1) {
+          campaign.impressions = state.campaigns[index].impressions;
+          campaign.clicks = state.campaigns[index].clicks;
+          state.campaigns[index] = campaign;
+        }
+      } else {
+        state.campaigns.unshift(campaign);
+      }
+      closeCampaignModal(); renderCampaigns(); showToast(editId ? 'Campaign updated!' : 'Campaign saved!', 'success');
     }
 
     function renderIntegration() {
@@ -2120,8 +2336,20 @@
       document.getElementById('modeCard-powershell').className = `text-left p-4 rounded-xl border-2 transition bg-white shadow-xs ${m === 'powershell' ? 'border-sky-600' : 'border-slate-200'}`;
       document.getElementById('m365TenantId').value = state.integration.tenantId;
       document.getElementById('m365ClientId').value = state.integration.clientId;
+      document.getElementById('m365ApiUrl').value = state.integration.apiUrl;
+      document.getElementById('integrationStatus').textContent = state.integration.connectionStatus;
+      document.getElementById('integrationStatus').className = `px-3 py-1.5 rounded-full text-xs font-semibold border ${state.integration.connectionStatus === 'Backend connected'
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+        : 'bg-amber-50 border-amber-200 text-amber-700'}`;
       document.getElementById('btnDownloadPs1').classList.toggle('hidden', m !== 'powershell');
-      document.getElementById('diagnosticsList').innerHTML = state.integration.diagnostics.map(d => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100"><div><div class="text-xs font-semibold text-slate-800">${d.label}</div><div class="text-[11px] text-slate-500">${d.detail}</div></div><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase">${d.status}</span></div>`).join('');
+      document.getElementById('diagnosticsList').innerHTML = state.integration.diagnostics.map(d => {
+        const statusClass = d.status === 'pass'
+          ? 'bg-emerald-50 text-emerald-700'
+          : d.status === 'error'
+            ? 'bg-rose-50 text-rose-700'
+            : 'bg-amber-50 text-amber-700';
+        return `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100"><div><div class="text-xs font-semibold text-slate-800">${escapeHtml(d.label)}</div><div class="text-[11px] text-slate-500">${escapeHtml(d.detail)}</div></div><span class="px-2 py-0.5 rounded-full ${statusClass} text-[10px] font-bold uppercase">${escapeHtml(d.status)}</span></div>`;
+      }).join('');
       const html = generateSignatureHtml({ forcePlaceholders: true, dark: false }).trim();
       if (m === 'powershell') {
         document.getElementById('scriptFileTitle').textContent = 'deploy-ica-signature.ps1';
@@ -2133,6 +2361,20 @@
     }
     function setIntegrationMode(m) { state.integration.mode = m; renderIntegration(); }
     function updateM365Config(k, v) { state.integration[k] = v; renderIntegration(); }
+    function getIntegrationApiUrl() {
+      const apiUrl = state.integration.apiUrl.trim().replace(/\/+$/, '');
+      if (!apiUrl) throw new Error('Enter your secure backend API base URL.');
+      let parsed;
+      try {
+        parsed = new URL(apiUrl);
+      } catch {
+        throw new Error('Enter a valid backend API URL.');
+      }
+      if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost') {
+        throw new Error('Use HTTPS for the backend API.');
+      }
+      return apiUrl;
+    }
     function copyGeneratedScript() { copyText(document.getElementById('generatedScriptOutput').textContent, 'Script copied!'); }
     function downloadPs1() {
       const a = document.createElement('a');
@@ -2140,7 +2382,52 @@
       a.download = 'deploy-ica-signature.ps1';
       a.click();
     }
-    function runConnectionDiagnostics() { showToast('All Office 365 diagnostics passed!', 'success'); }
+    async function runConnectionDiagnostics() {
+      let apiUrl;
+      try {
+        apiUrl = getIntegrationApiUrl();
+      } catch (error) {
+        showToast(error.message, 'error');
+        return;
+      }
+      state.integration.connectionStatus = 'Testing backend...';
+      renderIntegration();
+      try {
+        const response = await fetch(`${apiUrl}/api/health`, { credentials: 'include' });
+        if (!response.ok) throw new Error(`Backend health check failed (${response.status}).`);
+        state.integration.connectionStatus = 'Backend connected';
+        state.integration.diagnostics[0] = { label: 'Secure backend API', status: 'pass', detail: 'Health endpoint responded successfully' };
+        renderIntegration();
+        showToast('Backend connection verified.', 'success');
+      } catch (error) {
+        state.integration.connectionStatus = 'Backend unavailable';
+        state.integration.diagnostics[0] = { label: 'Secure backend API', status: 'error', detail: error.message };
+        renderIntegration();
+        showToast(error.message, 'error');
+      }
+    }
+    async function connectM365() {
+      let apiUrl;
+      try {
+        apiUrl = getIntegrationApiUrl();
+      } catch (error) {
+        showToast(error.message, 'error');
+        return;
+      }
+      try {
+        const response = await fetch(`${apiUrl}/api/microsoft/connect`, { credentials: 'include' });
+        if (!response.ok) throw new Error(`Microsoft sign-in request failed (${response.status}).`);
+        const data = await response.json();
+        if (!data.authUrl) throw new Error('Backend did not return a Microsoft authorization URL.');
+        state.integration.diagnostics[1] = { label: 'Microsoft sign-in', status: 'pass', detail: 'Redirecting to Microsoft authentication' };
+        renderIntegration();
+        window.location.href = data.authUrl;
+      } catch (error) {
+        state.integration.diagnostics[1] = { label: 'Microsoft sign-in', status: 'error', detail: error.message };
+        renderIntegration();
+        showToast(error.message, 'error');
+      }
+    }
 
     function renderDirectory() {
       document.getElementById('lastSyncTime').textContent = state.lastSync;
@@ -2210,7 +2497,44 @@
       renderDirectory();
       showToast(`Removed ${u.fullName} from directory`, 'info');
     }
-    function syncEntraId() { state.directory.forEach(u => u.status = 'Synced'); state.lastSync = new Date().toLocaleString(); renderDirectory(); showToast('Synced from Entra ID', 'success'); }
+    async function syncEntraId() {
+      let apiUrl;
+      try {
+        apiUrl = getIntegrationApiUrl();
+      } catch (error) {
+        showToast(error.message, 'error');
+        return;
+      }
+      try {
+        const response = await fetch(`${apiUrl}/api/microsoft/users`, { credentials: 'include' });
+        if (!response.ok) throw new Error(`Entra ID user sync failed (${response.status}).`);
+        const data = await response.json();
+        const users = Array.isArray(data) ? data : data.users;
+        if (!Array.isArray(users)) throw new Error('Backend returned an invalid user list.');
+        state.directory = users.map((u, index) => {
+          const existing = state.directory.find(x => x.email.toLowerCase() === (u.mail || u.email || '').toLowerCase());
+          return {
+            id: u.id || existing?.id || `u${Date.now()}${index}`,
+            fullName: u.displayName || u.fullName || '',
+            email: u.mail || u.email || '',
+            department: u.department || existing?.department || '',
+            title: u.jobTitle || u.title || existing?.title || '',
+            phone: u.businessPhones?.[0] || u.mobilePhone || u.phone || existing?.phone || '',
+            template: existing?.template || 'ICA Classic Split',
+            status: 'Synced',
+          };
+        });
+        state.lastSync = new Date().toLocaleString();
+        state.integration.diagnostics[2] = { label: 'Entra ID user sync', status: 'pass', detail: `${state.directory.length} users imported` };
+        renderDirectory();
+        renderIntegration();
+        showToast(`Synced ${state.directory.length} users from Entra ID.`, 'success');
+      } catch (error) {
+        state.integration.diagnostics[2] = { label: 'Entra ID user sync', status: 'error', detail: error.message };
+        renderIntegration();
+        showToast(error.message, 'error');
+      }
+    }
     function openUserPreview(id) {
       const u = state.directory.find(x => x.id === id);
       if (!u) return;
