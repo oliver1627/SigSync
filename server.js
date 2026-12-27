@@ -20,17 +20,53 @@ app.use(
   })
 );
 
+app.get("/", (_req, res) => {
+  res.json({ ok: true, service: "sigsync-api" });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "sigsync-api" });
 });
 
+app.get("/api/microsoft/connect", (req, res) => {
+  const tenantId = process.env.ENTRA_TENANT_ID || process.env.AZURE_TENANT_ID;
+  const clientId = process.env.ENTRA_CLIENT_ID || process.env.AZURE_CLIENT_ID;
+  const redirectUri = process.env.MICROSOFT_REDIRECT_URI;
+
+  if (!tenantId || !clientId || !redirectUri) {
+    return res.status(500).json({
+      error: "Microsoft OAuth configuration is incomplete.",
+    });
+  }
+
+  const authorizeUrl = new URL(
+    `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/authorize`
+  );
+  authorizeUrl.searchParams.set("client_id", clientId);
+  authorizeUrl.searchParams.set("response_type", "code");
+  authorizeUrl.searchParams.set("redirect_uri", redirectUri);
+  authorizeUrl.searchParams.set("response_mode", "query");
+  authorizeUrl.searchParams.set("scope", "openid profile offline_access User.Read");
+  authorizeUrl.searchParams.set("state", req.ip || "sigsync");
+
+  res.json({ authUrl: authorizeUrl.toString() });
+});
+
 async function getGraphToken() {
-  const { ENTRA_TENANT_ID, ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET } = process.env;
-  const url = `https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token`;
+  const tenantId = process.env.ENTRA_TENANT_ID || process.env.AZURE_TENANT_ID;
+  const clientId = process.env.ENTRA_CLIENT_ID || process.env.AZURE_CLIENT_ID;
+  const clientSecret =
+    process.env.ENTRA_CLIENT_SECRET || process.env.AZURE_CLIENT_SECRET;
+
+  if (!tenantId || !clientId || !clientSecret) {
+    throw new Error("Microsoft Graph configuration is incomplete.");
+  }
+
+  const url = `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`;
   const body = new URLSearchParams({
     grant_type: "client_credentials",
-    client_id: ENTRA_CLIENT_ID,
-    client_secret: ENTRA_CLIENT_SECRET,
+    client_id: clientId,
+    client_secret: clientSecret,
     scope: "https://graph.microsoft.com/.default",
   });
 
