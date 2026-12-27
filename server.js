@@ -32,8 +32,14 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/microsoft/connect", (req, res) => {
-  const tenantId = process.env.ENTRA_TENANT_ID || process.env.AZURE_TENANT_ID;
-  const clientId = process.env.ENTRA_CLIENT_ID || process.env.AZURE_CLIENT_ID;
+  const tenantId =
+    process.env.ENTRA_TENANT_ID ||
+    process.env.AZURE_TENANT_ID ||
+    "fcc582bf-b74f-4c18-9f96-a2318ecea69a";
+  const clientId =
+    process.env.ENTRA_CLIENT_ID ||
+    process.env.AZURE_CLIENT_ID ||
+    "8299a439-e211-49ba-bfd7-147666a13b3d";
   const redirectUri =
     process.env.MICROSOFT_REDIRECT_URI ||
     process.env.MICROSOFT_REDIRECT_URL ||
