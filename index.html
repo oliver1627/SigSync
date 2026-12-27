@@ -542,11 +542,6 @@
                   <input type="text" id="utmCampaign" placeholder="campaign" oninput="updateBanner('utmCampaign', this.value)" class="w-full px-2 py-1 text-xs border border-slate-200 rounded-lg" />
                 </div>
               </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Button URL</label>
-                <input type="url" id="bannerUrl" placeholder="https://icavictoria.org" oninput="updateBanner('targetUrl', this.value)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg" />
-              </div>
-
               <!-- CTA Banner Background, Font Style, Size, Color, Effects & Links -->
               <div class="pt-3 border-t border-slate-200 space-y-2.5">
                 <div class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Banner Background, Typography &amp; Link</div>
@@ -2315,11 +2310,13 @@
       };
       if (editId) {
         const index = state.campaigns.findIndex(c => c.id === editId);
-        if (index !== -1) {
-          campaign.impressions = state.campaigns[index].impressions;
-          campaign.clicks = state.campaigns[index].clicks;
-          state.campaigns[index] = campaign;
+        if (index === -1) {
+          showToast('Campaign no longer exists. Refresh and try again.', 'error');
+          return;
         }
+        campaign.impressions = state.campaigns[index].impressions;
+        campaign.clicks = state.campaigns[index].clicks;
+        state.campaigns[index] = campaign;
       } else {
         state.campaigns.unshift(campaign);
       }
@@ -2365,7 +2362,7 @@
         if (window.location.hostname.endsWith('.github.io')) {
           throw new Error('GitHub Pages cannot run /api. Deploy this repository to Azure Static Web Apps or enter a backend API URL.');
         }
-        https://sigsync-production-b3650bc3.up.railway.app        return window.location.origin;
+        return window.location.origin;
       }
       let parsed;
       try {
@@ -2422,6 +2419,9 @@
       }
       try {
         const response = await fetch(`${apiUrl}/api/microsoft/connect`, { credentials: 'include' });
+        if (response.status === 404) {
+          throw new Error('Microsoft sign-in endpoint is not deployed on the backend.');
+        }
         if (!response.ok) throw new Error(`Microsoft sign-in request failed (${response.status}).`);
         const data = await response.json();
         if (!data.authUrl) throw new Error('Backend did not return a Microsoft authorization URL.');
@@ -2513,12 +2513,19 @@
       }
       try {
         const response = await fetch(`${apiUrl}/api/microsoft/users`, { credentials: 'include' });
+        if (response.status === 404) {
+          throw new Error('Entra ID user sync endpoint is not deployed on the backend.');
+        }
+        if (response.status === 500) {
+          throw new Error('The backend could not sync users. Check its Microsoft Graph configuration and logs.');
+        }
         if (!response.ok) throw new Error(`Entra ID user sync failed (${response.status}).`);
         const data = await response.json();
         const users = Array.isArray(data) ? data : data.users;
         if (!Array.isArray(users)) throw new Error('Backend returned an invalid user list.');
         state.directory = users.map((u, index) => {
-          const existing = state.directory.find(x => x.email.toLowerCase() === (u.mail || u.email || '').toLowerCase());
+          const email = (u.mail || u.email || '').toLowerCase();
+          const existing = state.directory.find(x => (x.email || '').toLowerCase() === email);
           return {
             id: u.id || existing?.id || `u${Date.now()}${index}`,
             fullName: u.displayName || u.fullName || '',
