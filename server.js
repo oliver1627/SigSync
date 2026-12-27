@@ -1,8 +1,11 @@
 import express from "express";
 import cors from "cors";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 const port = process.env.PORT || 8080;
+const projectDir = dirname(fileURLToPath(import.meta.url));
 
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
@@ -21,7 +24,7 @@ app.use(
 );
 
 app.get("/", (_req, res) => {
-  res.json({ ok: true, service: "sigsync-api" });
+  res.sendFile(join(projectDir, "index.html"));
 });
 
 app.get("/api/health", (_req, res) => {
