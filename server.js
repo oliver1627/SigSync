@@ -67,6 +67,9 @@ app.get("/api/microsoft/connect", (req, res) => {
 app.get("/api/microsoft/callback", (req, res) => {
   const code = req.query.code;
   const error = req.query.error;
+  const frontendUrl =
+    process.env.FRONTEND_URL ||
+    "https://sigsync-production-b3650bc3.up.railway.app/";
 
   if (error) {
     return res.status(400).send(`Microsoft sign-in failed: ${error}`);
@@ -75,9 +78,10 @@ app.get("/api/microsoft/callback", (req, res) => {
     return res.status(400).send("Microsoft sign-in callback did not include an authorization code.");
   }
 
-  res.redirect(
-    `https://oliver1627.github.io/SigSync/?microsoft_auth=success&code=${encodeURIComponent(code)}`
-  );
+  const redirectUrl = new URL(frontendUrl);
+  redirectUrl.searchParams.set("microsoft_auth", "success");
+  redirectUrl.searchParams.set("code", code);
+  res.redirect(redirectUrl.toString());
 });
 
 async function getGraphToken() {
