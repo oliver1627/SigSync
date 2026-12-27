@@ -859,16 +859,13 @@
             <h2 class="text-sm font-bold text-slate-900">Secure Backend Configuration</h2>
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Backend API Base URL</label>
-              <input type="url" id="m365ApiUrl" placeholder="https://api.your-domain.com" oninput="updateM365Config('apiUrl', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
-              <p class="text-[10px] text-slate-500 mt-1">Expected endpoints: <span class="code-font">GET /api/health</span>, <span class="code-font">GET /api/microsoft/users</span></p>
+              <input type="url" id="m365ApiUrl" placeholder="Leave blank for same-origin /api" oninput="updateM365Config('apiUrl', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
+              <p class="text-[10px] text-slate-500 mt-1">Leave blank when deployed with Azure Static Web Apps. The hub uses <span class="code-font">/api/health</span>, <span class="code-font">/api/microsoft/connect</span>, and <span class="code-font">/api/microsoft/users</span>.</p>
+              <p class="text-[10px] text-slate-500 mt-1">Set <span class="code-font">AZURE_TENANT_ID</span>, <span class="code-font">AZURE_CLIENT_ID</span>, and <span class="code-font">AZURE_CLIENT_SECRET</span> in the Azure Static Web Apps configuration.</p>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Directory (Tenant) ID</label>
               <input type="text" id="m365TenantId" oninput="updateM365Config('tenantId', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Application (Client) ID</label>
-              <input type="text" id="m365ClientId" oninput="updateM365Config('clientId', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button onclick="runConnectionDiagnostics()" id="btnTestConn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Test Backend</button>
@@ -1354,10 +1351,9 @@
         mode: 'powershell',
         apiUrl: '',
         tenantId: '',
-        clientId: '',
-        connectionStatus: 'Backend not configured',
+        connectionStatus: 'Same-origin API',
         diagnostics: [
-          { label: 'Secure backend API', status: 'pending', detail: 'Add the backend API base URL' },
+          { label: 'Secure backend API', status: 'pending', detail: 'Leave the URL blank to use same-origin /api' },
           { label: 'Microsoft sign-in', status: 'pending', detail: 'Authentication is handled by the backend' },
           { label: 'Entra ID user sync', status: 'pending', detail: 'Requires a configured backend endpoint' },
         ],
@@ -2335,7 +2331,6 @@
       document.getElementById('modeCard-graph').className = `text-left p-4 rounded-xl border-2 transition bg-white shadow-xs ${m === 'graph' ? 'border-indigo-600' : 'border-slate-200'}`;
       document.getElementById('modeCard-powershell').className = `text-left p-4 rounded-xl border-2 transition bg-white shadow-xs ${m === 'powershell' ? 'border-sky-600' : 'border-slate-200'}`;
       document.getElementById('m365TenantId').value = state.integration.tenantId;
-      document.getElementById('m365ClientId').value = state.integration.clientId;
       document.getElementById('m365ApiUrl').value = state.integration.apiUrl;
       document.getElementById('integrationStatus').textContent = state.integration.connectionStatus;
       document.getElementById('integrationStatus').className = `px-3 py-1.5 rounded-full text-xs font-semibold border ${state.integration.connectionStatus === 'Backend connected'
@@ -2363,7 +2358,12 @@
     function updateM365Config(k, v) { state.integration[k] = v; renderIntegration(); }
     function getIntegrationApiUrl() {
       const apiUrl = state.integration.apiUrl.trim().replace(/\/+$/, '');
-      if (!apiUrl) throw new Error('Enter your secure backend API base URL.');
+      if (!apiUrl) {
+        if (window.location.protocol === 'file:' || window.location.protocol === 'about:') {
+          throw new Error('Deploy SigSync to HTTPS to use the same-origin API.');
+        }
+        return window.location.origin;
+      }
       let parsed;
       try {
         parsed = new URL(apiUrl);
