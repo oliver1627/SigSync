@@ -34,7 +34,10 @@ app.get("/api/health", (_req, res) => {
 app.get("/api/microsoft/connect", (req, res) => {
   const tenantId = process.env.ENTRA_TENANT_ID || process.env.AZURE_TENANT_ID;
   const clientId = process.env.ENTRA_CLIENT_ID || process.env.AZURE_CLIENT_ID;
-  const redirectUri = process.env.MICROSOFT_REDIRECT_URI;
+  const redirectUri =
+    process.env.MICROSOFT_REDIRECT_URI ||
+    process.env.MICROSOFT_REDIRECT_URL ||
+    "https://sigsync-production-b3650bc3.up.railway.app/api/microsoft/callback";
 
   if (!tenantId || !clientId || !redirectUri) {
     return res.status(500).json({
@@ -53,6 +56,22 @@ app.get("/api/microsoft/connect", (req, res) => {
   authorizeUrl.searchParams.set("state", req.ip || "sigsync");
 
   res.json({ authUrl: authorizeUrl.toString() });
+});
+
+app.get("/api/microsoft/callback", (req, res) => {
+  const code = req.query.code;
+  const error = req.query.error;
+
+  if (error) {
+    return res.status(400).send(`Microsoft sign-in failed: ${error}`);
+  }
+  if (!code) {
+    return res.status(400).send("Microsoft sign-in callback did not include an authorization code.");
+  }
+
+  res.redirect(
+    `https://oliver1627.github.io/SigSync/?microsoft_auth=success&code=${encodeURIComponent(code)}`
+  );
 });
 
 async function getGraphToken() {
