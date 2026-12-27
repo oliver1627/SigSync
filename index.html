@@ -859,8 +859,8 @@
             <h2 class="text-sm font-bold text-slate-900">Secure Backend Configuration</h2>
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Backend API Base URL</label>
-              <input type="url" id="m365ApiUrl" placeholder="Leave blank for same-origin /api" oninput="updateM365Config('apiUrl', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
-              <p class="text-[10px] text-slate-500 mt-1">Leave blank when deployed with Azure Static Web Apps. The hub uses <span class="code-font">/api/health</span>, <span class="code-font">/api/microsoft/connect</span>, and <span class="code-font">/api/microsoft/users</span>.</p>
+              <input type="url" id="m365ApiUrl" placeholder="https://sigsync-production-b3650bc3.up.railway.app" oninput="updateM365Config('apiUrl', this.value)" class="w-full px-3 py-2 text-xs code-font border border-slate-200 rounded-lg" />
+              <p class="text-[10px] text-slate-500 mt-1">The hub uses <span class="code-font">/api/health</span>, <span class="code-font">/api/microsoft/connect</span>, and <span class="code-font">/api/microsoft/users</span>.</p>
               <p class="text-[10px] text-slate-500 mt-1">Set <span class="code-font">AZURE_TENANT_ID</span>, <span class="code-font">AZURE_CLIENT_ID</span>, and <span class="code-font">AZURE_CLIENT_SECRET</span> in the Azure Static Web Apps configuration.</p>
             </div>
             <div>
@@ -1349,7 +1349,7 @@
       ],
       integration: {
         mode: 'powershell',
-        apiUrl: '',
+        apiUrl: 'https://sigsync-production-b3650bc3.up.railway.app',
         tenantId: '',
         connectionStatus: 'Same-origin API',
         diagnostics: [
