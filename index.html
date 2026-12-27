@@ -2362,6 +2362,9 @@
         if (window.location.protocol === 'file:' || window.location.protocol === 'about:') {
           throw new Error('Deploy SigSync to HTTPS to use the same-origin API.');
         }
+        if (window.location.hostname.endsWith('.github.io')) {
+          throw new Error('GitHub Pages cannot run /api. Deploy this repository to Azure Static Web Apps or enter a backend API URL.');
+        }
         return window.location.origin;
       }
       let parsed;
@@ -2394,6 +2397,9 @@
       renderIntegration();
       try {
         const response = await fetch(`${apiUrl}/api/health`, { credentials: 'include' });
+        if (response.status === 404) {
+          throw new Error('The /api/health endpoint is not deployed. GitHub Pages cannot run backend APIs; deploy to Azure Static Web Apps or enter a backend API URL.');
+        }
         if (!response.ok) throw new Error(`Backend health check failed (${response.status}).`);
         state.integration.connectionStatus = 'Backend connected';
         state.integration.diagnostics[0] = { label: 'Secure backend API', status: 'pass', detail: 'Health endpoint responded successfully' };
