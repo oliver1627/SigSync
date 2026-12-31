@@ -1,6 +1,6 @@
 declare const Office: any;
 
-const apiBaseUrl = window.location.origin;
+const apiBaseUrl = 'https://sigsync-production-b3650bc3.up.railway.app';
 
 type SignatureResponse = {
   signatureHtml?: string;

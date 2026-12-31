@@ -1,5 +1,5 @@
 "use strict";
-const apiBaseUrl = window.location.origin;
+const apiBaseUrl = 'https://sigsync-production-b3650bc3.up.railway.app';
 async function getSignature(email) {
     const response = await fetch(`${apiBaseUrl}/api/signatures/${encodeURIComponent(email)}`);
     if (response.status === 404)
