@@ -1037,6 +1037,7 @@
       <div id="upModalBody" class="p-6 bg-slate-50 overflow-x-auto"></div>
       <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-2 bg-white">
         <button onclick="closeUserPreviewModal()" class="px-4 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+        <button id="upModalSyncBtn" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white">Sync Signature</button>
         <button id="upModalLoadBtn" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white">Load in Designer</button>
       </div>
     </div>
@@ -1363,6 +1364,8 @@
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const savedDirectory = JSON.parse(localStorage.getItem('sigsync_directory') || 'null');
+    if (Array.isArray(savedDirectory)) state.directory = savedDirectory;
     let cachedIcaLogoPng = '';
     let authUsers = JSON.parse(localStorage.getItem('sigsync_users') || 'null') || [
       { id: 'a1', name: 'Oliver De Ocampo', email: 'odeocampo@icavictoria.org', password: 'Oliver.1234', role: 'Admin' },
@@ -1372,6 +1375,10 @@
 
     function saveUsers() {
       localStorage.setItem('sigsync_users', JSON.stringify(authUsers));
+    }
+
+    function saveDirectory() {
+      localStorage.setItem('sigsync_directory', JSON.stringify(state.directory));
     }
 
     function escapeHtml(s) {
@@ -2494,12 +2501,14 @@
         showToast(`Added ${item.fullName} to directory`, 'success');
       }
       closeEmployeeModal();
+      saveDirectory();
       renderDirectory();
     }
     function deleteEmployee(id) {
       const u = state.directory.find(x => x.id === id);
       if (!u) return;
       state.directory = state.directory.filter(x => x.id !== id);
+      saveDirectory();
       renderDirectory();
       showToast(`Removed ${u.fullName} from directory`, 'info');
     }
@@ -2538,6 +2547,7 @@
           };
         });
         state.lastSync = new Date().toLocaleString();
+        saveDirectory();
         state.integration.diagnostics[2] = { label: 'Entra ID user sync', status: 'pass', detail: `${state.directory.length} users imported` };
         renderDirectory();
         renderIntegration();
@@ -2551,15 +2561,40 @@
     function openUserPreview(id) {
       const u = state.directory.find(x => x.id === id);
       if (!u) return;
+      const profileOverride = { ...state.profile, fullName: u.fullName, title: u.title, phone: u.phone, email: u.email };
       document.getElementById('upModalTitle').textContent = u.fullName;
       document.getElementById('upModalSubtitle').textContent = `${u.title} · ${u.department}`;
-      document.getElementById('upModalBody').innerHTML = generateSignatureHtml({ dark: false, forcePlaceholders: false, profileOverride: { ...state.profile, fullName: u.fullName, title: u.title, phone: u.phone, email: u.email } });
+      document.getElementById('upModalBody').innerHTML = generateSignatureHtml({ dark: false, forcePlaceholders: false, profileOverride });
+      const syncButton = document.getElementById('upModalSyncBtn');
+      syncButton.textContent = u.signatureSyncedAt ? 'Sync Again' : 'Sync Signature';
+      syncButton.onclick = () => syncUserSignature(id);
       document.getElementById('upModalLoadBtn').onclick = () => {
-        Object.assign(state.profile, { fullName: u.fullName, title: u.title, phone: u.phone, email: u.email });
+        Object.assign(state.profile, profileOverride);
         closeUserPreviewModal(); bindInputs(); switchTab('designer');
       };
       document.getElementById('userPreviewModal').classList.remove('hidden');
       document.getElementById('userPreviewModal').classList.add('flex');
+    }
+    function syncUserSignature(id) {
+      const u = state.directory.find(x => x.id === id);
+      if (!u) return;
+      const profileOverride = { ...state.profile, fullName: u.fullName, title: u.title, phone: u.phone, email: u.email };
+      u.signatureProfile = profileOverride;
+      u.signatureHtml = generateSignatureHtml({ dark: false, forcePlaceholders: false, profileOverride });
+      u.signatureSyncedAt = new Date().toISOString();
+      u.status = 'Synced';
+      const account = authUsers.find(accountUser => accountUser.email.toLowerCase() === u.email.toLowerCase());
+      if (account) {
+        account.signatureProfile = profileOverride;
+        account.signatureHtml = u.signatureHtml;
+        account.signatureSyncedAt = u.signatureSyncedAt;
+        saveUsers();
+      }
+      saveDirectory();
+      renderDirectory();
+      const syncButton = document.getElementById('upModalSyncBtn');
+      if (syncButton) syncButton.textContent = 'Synced to SigSync';
+      showToast(`Signature synced for ${u.fullName}. Use the generated Exchange script to apply it in Microsoft 365.`, 'success');
     }
     function closeUserPreviewModal() { document.getElementById('userPreviewModal').classList.add('hidden'); document.getElementById('userPreviewModal').classList.remove('flex'); }
 
