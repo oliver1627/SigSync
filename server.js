@@ -31,6 +31,14 @@ app.get("/", (_req, res) => {
   res.sendFile(join(projectDir, "index.html"));
 });
 
+app.get("/icon-32.png", (_req, res) => {
+  res.sendFile(join(projectDir, "icon-32.png"));
+});
+
+app.get("/icon-80.png", (_req, res) => {
+  res.sendFile(join(projectDir, "icon-80.png"));
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "sigsync-api" });
 });
