@@ -69,6 +69,15 @@
         </bt:ShortStrings>
         <bt:LongStrings><bt:String id="ButtonDescription" DefaultValue="Open SigSync signature tools." /></bt:LongStrings>
       </Resources>
+      <WebApplicationInfo>
+        <Id>67a33ce2-369f-4ce2-8b62-ed86e8847da6</Id>
+        <Resource>api://67a33ce2-369f-4ce2-8b62-ed86e8847da6</Resource>
+        <Scopes>
+          <Scope>openid</Scope>
+          <Scope>profile</Scope>
+          <Scope>access_as_user</Scope>
+        </Scopes>
+      </WebApplicationInfo>
     </VersionOverrides>
   </VersionOverrides>
 </OfficeApp>
