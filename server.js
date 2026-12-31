@@ -22,6 +22,10 @@ app.use(
     },
   })
 );
+app.use(express.json({ limit: "1mb" }));
+app.use("/outlook-addin", express.static(join(projectDir, "outlook-addin")));
+
+const signatures = new Map();
 
 app.get("/", (_req, res) => {
   res.sendFile(join(projectDir, "index.html"));
@@ -29,6 +33,27 @@ app.get("/", (_req, res) => {
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "sigsync-api" });
+});
+
+app.get("/api/signatures/:email", (req, res) => {
+  const signature = signatures.get(String(req.params.email).toLowerCase());
+  if (!signature) return res.status(404).json({ error: "Signature not found." });
+  res.json(signature);
+});
+
+app.post("/api/signatures", (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const signatureHtml = String(req.body?.signatureHtml || "").trim();
+  if (!email || !signatureHtml) {
+    return res.status(400).json({ error: "email and signatureHtml are required." });
+  }
+  signatures.set(email, {
+    email,
+    signatureHtml,
+    profile: req.body.profile || {},
+    updatedAt: new Date().toISOString(),
+  });
+  res.status(201).json({ ok: true });
 });
 
 app.get("/api/microsoft/connect", (req, res) => {

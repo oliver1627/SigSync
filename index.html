@@ -1355,12 +1355,7 @@
           { label: 'Entra ID user sync', status: 'pending', detail: 'Requires a configured backend endpoint' },
         ],
       },
-      directory: [
-        { id: 'u1', fullName: 'Oliver De Ocampo', email: 'odeocampo@icavictoria.org', department: 'Information Technology', title: 'Information and Technology Coordinator', phone: '250-883-6947', template: 'ICA Classic Split', status: 'Synced' },
-        { id: 'u2', fullName: 'Marcus Chen', email: 'mchen@icavictoria.org', department: 'Community Programs', title: 'Program Lead', phone: '250-883-6948', template: 'ICA Classic Split', status: 'Synced' },
-        { id: 'u3', fullName: 'Sophia Patel', email: 'spatel@icavictoria.org', department: 'Communications', title: 'Outreach Coordinator', phone: '250-883-6949', template: 'Sales Accelerator', status: 'Synced' },
-        { id: 'u4', fullName: 'David Kowalski', email: 'dkowalski@icavictoria.org', department: 'Settlement Services', title: 'Case Manager', phone: '250-883-6950', template: 'ICA Classic Split', status: 'Pending' },
-      ],
+      directory: [],
       lastSync: new Date().toLocaleString(),
     };
 
@@ -2594,8 +2589,37 @@
       saveDirectory();
       renderDirectory();
       const syncButton = document.getElementById('upModalSyncBtn');
-      if (syncButton) syncButton.textContent = 'Synced to SigSync';
-      showToast(`Signature synced for ${u.fullName}. Use the generated Exchange script to apply it in Microsoft 365.`, 'success');
+      if (syncButton) syncButton.textContent = 'Synced + Copied';
+      copyRichSignature(profileOverride);
+      showToast(`Signature synced and copied for ${u.fullName}. Paste it into Outlook.`, 'success');
+      publishSignatureToBackend(u)
+        .then(() => showToast('Signature published for the Outlook add-in.', 'success'))
+        .catch(() => showToast('Saved in this browser, but the backend could not be updated.', 'error'));
+    }
+    function copyRichSignature(profileOverride) {
+      const temp = document.createElement('div');
+      temp.contentEditable = true;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      temp.innerHTML = generateSignatureHtml({ dark: false, profileOverride });
+      document.body.appendChild(temp);
+      const range = document.createRange();
+      range.selectNodeContents(temp);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try { document.execCommand('copy'); } catch (error) { /* Outlook paste remains available via preview copy. */ }
+      selection.removeAllRanges();
+      document.body.removeChild(temp);
+    }
+    async function publishSignatureToBackend(u) {
+      const apiUrl = getIntegrationApiUrl();
+      const response = await fetch(`${apiUrl}/api/signatures`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: u.email, signatureHtml: u.signatureHtml, profile: u.signatureProfile }),
+      });
+      if (!response.ok) throw new Error(`Signature sync failed (${response.status}).`);
     }
     function closeUserPreviewModal() { document.getElementById('userPreviewModal').classList.add('hidden'); document.getElementById('userPreviewModal').classList.remove('flex'); }
 
