@@ -2594,7 +2594,7 @@
       showToast(`Signature synced and copied for ${u.fullName}. Paste it into Outlook.`, 'success');
       publishSignatureToBackend(u)
         .then(() => showToast('Signature published for the Outlook add-in.', 'success'))
-        .catch(() => showToast('Saved in this browser, but the backend could not be updated.', 'error'));
+        .catch(error => showToast(`Saved locally, but backend sync failed: ${error.message}`, 'error'));
     }
     function copyRichSignature(profileOverride) {
       const temp = document.createElement('div');
