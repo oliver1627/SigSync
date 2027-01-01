@@ -2619,7 +2619,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: u.email, signatureHtml: u.signatureHtml, profile: u.signatureProfile }),
       });
-      if (!response.ok) throw new Error(`Signature sync failed (${response.status}).`);
+      if (!response.ok) {
+        let detail = '';
+        try { detail = (await response.json()).detail || ''; } catch (error) { /* keep status-only error */ }
+        throw new Error(`Signature sync failed (${response.status})${detail ? `: ${detail}` : '.'}`);
+      }
     }
     function closeUserPreviewModal() { document.getElementById('userPreviewModal').classList.add('hidden'); document.getElementById('userPreviewModal').classList.remove('flex'); }
 
