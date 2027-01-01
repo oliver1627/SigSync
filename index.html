@@ -2615,6 +2615,18 @@
         showToast('Load a user from Directory before saving a user signature.', 'error');
         return;
       }
+      state.profile.email = u.email;
+      u.fullName = state.profile.fullName || u.fullName;
+      u.title = state.profile.title || '';
+      u.phone = state.profile.phone || '';
+      const matchingTemplate = TEMPLATE_GALLERY.find(template =>
+        template.layout === state.design.layout &&
+        template.primary === state.design.primaryColor &&
+        template.accent === state.design.accentColor &&
+        template.socialStyle === state.design.socialStyle
+      );
+      const layoutLabel = LAYOUTS.find(layout => layout.id === state.design.layout)?.label;
+      u.template = matchingTemplate?.name || layoutLabel || u.template;
       u.signatureProfile = JSON.parse(JSON.stringify(state.profile));
       u.signatureDesign = JSON.parse(JSON.stringify(state.design));
       u.signatureHtml = generateSignatureHtml({ dark: false, forcePlaceholders: false });
