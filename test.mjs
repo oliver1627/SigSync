@@ -4,8 +4,8 @@ process.env.SIGSYNC_SIGNATURES_FILE = "/tmp/sig-test.json";
 const { app } = await import("./server.js");
 const { publicKey, privateKey } = await generateKeyPair("RS256");
 app.locals.key = publicKey;
-const T = "fcc582bf-b74f-4c18-9f96-a2318ecea69a";
-const token = (claims, aud = "8299a439-e211-49ba-bfd7-147666a13b3d") => new SignJWT({ scp: "access_as_user", ...claims })
+const T = "460ca94e-2a58-4367-9b27-e7d232c8f4b1";
+const token = (claims, aud = "67a33ce2-369f-4ce2-8b62-ed86e8847da6") => new SignJWT({ scp: "access_as_user", ...claims })
   .setProtectedHeader({ alg: "RS256" }).setIssuer(`https://login.microsoftonline.com/${T}/v2.0`)
   .setAudience(aud).setExpirationTime("5m").sign(privateKey);
 const s = app.listen(0);

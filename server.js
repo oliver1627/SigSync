@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const dir = dirname(fileURLToPath(import.meta.url));
 const env = process.env;
-const tenant = env.ENTRA_TENANT_ID || "fcc582bf-b74f-4c18-9f96-a2318ecea69a";
-const clientId = env.ENTRA_CLIENT_ID || "8299a439-e211-49ba-bfd7-147666a13b3d";
+const tenant = env.ENTRA_TENANT_ID || "460ca94e-2a58-4367-9b27-e7d232c8f4b1";
+const clientId = env.ENTRA_CLIENT_ID || "67a33ce2-369f-4ce2-8b62-ed86e8847da6";
 const host = env.PUBLIC_HOST || "sigsync-production-b3650bc3.up.railway.app";
 const store = env.SIGSYNC_SIGNATURES_FILE || join(dir, "data", "signatures.json");
 mkdirSync(dirname(store), { recursive: true });
