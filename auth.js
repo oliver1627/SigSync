@@ -21,6 +21,17 @@
     catch { await client.acquireTokenRedirect({ scopes }); return new Promise(() => {}); }
     const headers = new Headers(options.headers);
     headers.set("Authorization", "Bearer " + token);
-    return plain(input, { ...options, headers });
+    const response = await plain(input, { ...options, headers });
+    if (response.status === 401) {
+      const { reason } = await response.clone().json().catch(() => ({}));
+      let box = document.getElementById("authReason");
+      if (!box) {
+        box = document.body.appendChild(document.createElement("div"));
+        box.id = "authReason";
+        box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;max-width:90%;padding:12px;background:#111;color:#fff;font:14px monospace";
+      }
+      box.textContent = "401 reason: " + (reason || "not reported by server");
+    }
+    return response;
   };
 })();

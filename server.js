@@ -36,7 +36,7 @@ async function signedIn(req, res, next) {
     next();
   } catch (error) {
     console.warn("Token rejected:", error.code || error.message, error.claim || "");
-    res.status(401).json({ error: "Sign in required." });
+    res.status(401).json({ error: "Sign in required.", reason: [error.code || error.message, error.claim].filter(Boolean).join(" ") });
   }
 }
 const admin = [signedIn, (req, res, next) =>
