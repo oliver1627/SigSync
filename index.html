@@ -2529,12 +2529,12 @@
         const users = Array.isArray(data) ? data : data.users;
         if (!Array.isArray(users)) throw new Error('Backend returned an invalid user list.');
         state.directory = users.map((u, index) => {
-          const email = (u.mail || u.email || '').toLowerCase();
+          const email = (u.mail || u.userPrincipalName || u.email || '').toLowerCase();
           const existing = state.directory.find(x => (x.email || '').toLowerCase() === email);
           return {
             id: u.id || existing?.id || `u${Date.now()}${index}`,
             fullName: u.displayName || u.fullName || '',
-            email: u.mail || u.email || '',
+            email: u.mail || u.userPrincipalName || u.email || '',
             department: u.department || existing?.department || '',
             title: u.jobTitle || u.title || existing?.title || '',
             phone: u.businessPhones?.[0] || u.mobilePhone || u.phone || existing?.phone || '',
