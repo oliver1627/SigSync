@@ -23,7 +23,7 @@ app.use(
     },
   })
 );
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "5mb" }));
 app.use("/outlook-addin", express.static(join(projectDir, "outlook-addin")));
 
 const signatureStorePath = process.env.SIGSYNC_SIGNATURES_FILE || join(projectDir, "data", "signatures.json");
@@ -67,20 +67,25 @@ app.get("/api/signatures/:email", (req, res) => {
 });
 
 app.post("/api/signatures", (req, res) => {
-  const email = String(req.body?.email || "").trim().toLowerCase();
-  const signatureHtml = String(req.body?.signatureHtml || "").trim();
-  if (!email || !signatureHtml) {
-    return res.status(400).json({ error: "email and signatureHtml are required." });
+  try {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const signatureHtml = String(req.body?.signatureHtml || "").trim();
+    if (!email || !signatureHtml) {
+      return res.status(400).json({ error: "email and signatureHtml are required." });
+    }
+    const signatures = readSignatures();
+    signatures[email] = {
+      email,
+      signatureHtml,
+      profile: req.body.profile || {},
+      updatedAt: new Date().toISOString(),
+    };
+    writeSignatures(signatures);
+    res.status(201).json(signatures[email]);
+  } catch (error) {
+    console.error("Signature write failed:", error);
+    res.status(500).json({ error: "Signature could not be saved.", detail: error.message });
   }
-  const signatures = readSignatures();
-  signatures[email] = {
-    email,
-    signatureHtml,
-    profile: req.body.profile || {},
-    updatedAt: new Date().toISOString(),
-  };
-  writeSignatures(signatures);
-  res.status(201).json(signatures[email]);
 });
 
 app.get("/api/signatures", (_req, res) => {
