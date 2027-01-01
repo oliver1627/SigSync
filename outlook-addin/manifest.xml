@@ -5,7 +5,7 @@
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>8f0bcbf4-6a42-4f7a-ae3f-6e72a9471a91</Id>
-  <Version>1.0.0.5</Version>
+  <Version>1.0.0.6</Version>
   <ProviderName>SigSync</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="SigSync Signatures" />
@@ -69,6 +69,7 @@
         </bt:ShortStrings>
         <bt:LongStrings><bt:String id="ButtonDescription" DefaultValue="Open SigSync signature tools." /></bt:LongStrings>
       </Resources>
+      <WebApplicationInfo><Id>8299a439-e211-49ba-bfd7-147666a13b3d</Id><Resource>api://sigsync-production-b3650bc3.up.railway.app/8299a439-e211-49ba-bfd7-147666a13b3d</Resource><Scopes><Scope>openid</Scope><Scope>profile</Scope></Scopes></WebApplicationInfo>
     </VersionOverrides>
   </VersionOverrides>
 </OfficeApp>

@@ -1,7 +1,8 @@
 "use strict";
 const apiBaseUrl = 'https://sigsync-production-b3650bc3.up.railway.app';
 async function getSignature(email) {
-    const response = await fetch(`${apiBaseUrl}/api/signatures/${encodeURIComponent(email)}`);
+    const token = await Office.auth.getAccessToken({ allowSignInPrompt: false });
+  const response = await fetch(`${apiBaseUrl}/api/signatures/me`, { headers: { Authorization: `Bearer ${token}` } });
     if (response.status === 404)
         return '';
     if (!response.ok)

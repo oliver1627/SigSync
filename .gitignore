@@ -1,3 +1,5 @@
 node_modules/
 outlook-addin/node_modules/
 data/signatures.json
+node_modules/
+data/

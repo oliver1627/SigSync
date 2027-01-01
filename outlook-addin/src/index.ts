@@ -7,7 +7,8 @@ type SignatureResponse = {
 };
 
 async function getSignature(email: string): Promise<string> {
-  const response = await fetch(`${apiBaseUrl}/api/signatures/${encodeURIComponent(email)}`);
+  const token = await Office.auth.getAccessToken({ allowSignInPrompt: false });
+  const response = await fetch(`${apiBaseUrl}/api/signatures/me`, { headers: { Authorization: `Bearer ${token}` } });
   if (response.status === 404) return '';
   if (!response.ok) throw new Error(`SigSync signature lookup failed (${response.status}).`);
   const data = (await response.json()) as SignatureResponse;
