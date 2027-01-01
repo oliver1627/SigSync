@@ -27,14 +27,15 @@ async function signedIn(req, res, next) {
   try {
     const token = (req.get("authorization") || "").replace(/^Bearer /, "");
     const { payload } = await jwtVerify(token, app.locals.key, {
-      issuer: `https://login.microsoftonline.com/${tenant}/v2.0`,
-      audience: clientId,
+      issuer: [`https://login.microsoftonline.com/${tenant}/v2.0`, `https://sts.windows.net/${tenant}/`],
+      audience: [clientId, `api://${host}/${clientId}`],
       algorithms: ["RS256"],
     });
     if (!String(payload.scp || "").split(" ").includes("access_as_user")) throw new Error("scope");
     req.user = payload;
     next();
-  } catch {
+  } catch (error) {
+    console.warn("Token rejected:", error.code || error.message, error.claim || "");
     res.status(401).json({ error: "Sign in required." });
   }
 }
@@ -56,7 +57,7 @@ app.get("/api/config", (_q, res) =>
 
 app.get("/api/signatures/me", signedIn, (req, res) => {
   const all = read();
-  const found = [req.user.email, req.user.preferred_username].map((e) => all[norm(e)]).find(Boolean);
+  const found = [req.user.email, req.user.preferred_username, req.user.upn].map((e) => all[norm(e)]).find(Boolean);
   found ? res.json(found) : res.status(404).json({ error: "Signature not found." });
 });
 app.get("/api/signatures", admin, (_q, res) => res.json(Object.values(read())));

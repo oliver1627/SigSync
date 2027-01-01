@@ -21,5 +21,9 @@ assert.equal(await call("/api/signatures", boss, body), 201);
 assert.equal(await call("/api/signatures/me", user), 200);
 assert.equal(await call("/api/signatures/me", await token({}, "other")), 401);
 assert.equal(await call("/data/signatures.json"), 404);
+const v1 = await new SignJWT({ scp: "access_as_user", upn: "a@x.com" }).setProtectedHeader({ alg: "RS256" })
+  .setIssuer(`https://sts.windows.net/${T}/`).setAudience("api://sigsync-production-b3650bc3.up.railway.app/67a33ce2-369f-4ce2-8b62-ed86e8847da6")
+  .setExpirationTime("5m").sign(privateKey);
+assert.equal(await call("/api/signatures/me", v1), 200);
 console.log("PASS: access control tests");
 s.close();
