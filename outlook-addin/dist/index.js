@@ -10,19 +10,31 @@ async function getSignature(email) {
     return data.signatureHtml || '';
 }
 async function onNewMessageComposeHandler(event) {
-    const email = Office.context.mailbox.userProfile.emailAddress;
     try {
+        const email = Office.context.mailbox.userProfile.emailAddress;
         const signatureHtml = await getSignature(email);
         if (signatureHtml) {
-            await new Promise((resolve) => {
-                Office.context.mailbox.item.body.setSignatureAsync(signatureHtml, { coercionType: Office.CoercionType.Html }, () => resolve());
+            await new Promise((resolve, reject) => {
+                Office.context.mailbox.item.body.setSignatureAsync(signatureHtml, { coercionType: Office.CoercionType.Html }, (result) => {
+                    if (result.status === Office.AsyncResultStatus.Failed) {
+                        reject(new Error(result.error.message));
+                        return;
+                    }
+                    resolve();
+                });
             });
         }
+        else {
+            console.info(`No SigSync signature found for ${email}.`);
+        }
+    }
+    catch (error) {
+        console.error('SigSync could not insert the Outlook signature:', error);
     }
     finally {
         event.completed();
     }
 }
-Office.onReady(() => {
-    Office.actions.associate('onNewMessageComposeHandler', onNewMessageComposeHandler);
-});
+// Event-based activation can run without Office.onReady(), especially in
+// classic Outlook for Windows. Register the manifest handler immediately.
+Office.actions.associate('onNewMessageComposeHandler', onNewMessageComposeHandler);
