@@ -43,6 +43,8 @@ function writeSignatures(signatures) {
   writeFileSync(signatureStorePath, JSON.stringify(signatures, null, 2), "utf8");
 }
 
+const runtimeSignatures = {};
+
 app.get("/", (_req, res) => {
   res.sendFile(join(projectDir, "index.html"));
 });
@@ -61,6 +63,7 @@ app.get("/api/health", (_req, res) => {
 
 app.get("/api/signatures/:email", (req, res) => {
   const signatures = readSignatures();
+  Object.assign(signatures, runtimeSignatures);
   const signature = signatures[String(req.params.email).trim().toLowerCase()];
   if (!signature) return res.status(404).json({ error: "Signature not found." });
   res.json(signature);
@@ -80,7 +83,12 @@ app.post("/api/signatures", (req, res) => {
       profile: req.body.profile || {},
       updatedAt: new Date().toISOString(),
     };
-    writeSignatures(signatures);
+    runtimeSignatures[email] = signatures[email];
+    try {
+      writeSignatures(signatures);
+    } catch (error) {
+      console.error("Signature file persistence failed; keeping the signature in runtime storage:", error.message);
+    }
     res.status(201).json(signatures[email]);
   } catch (error) {
     console.error("Signature write failed:", error);
