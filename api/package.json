@@ -1,9 +1,0 @@
-{
-  "name": "sigsync-api",
-  "private": true,
-  "version": "1.0.0",
-  "description": "SigSync Microsoft 365 API",
-  "engines": {
-    "node": ">=18"
-  }
-}
