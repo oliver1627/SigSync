@@ -10,6 +10,10 @@ async function getSignature(email) {
     const data = (await response.json());
     return data.signatureHtml || '';
 }
+function notify(message) {
+    return new Promise((resolve) => Office.context.mailbox.item.notificationMessages.replaceAsync('sigsync',
+        { type: 'errorMessage', message: message.slice(0, 150) }, () => resolve()));
+}
 async function onNewMessageComposeHandler(event) {
     try {
         const email = Office.context.mailbox.userProfile.emailAddress;
@@ -26,11 +30,12 @@ async function onNewMessageComposeHandler(event) {
             });
         }
         else {
-            console.info(`No SigSync signature found for ${email}.`);
+            await notify(`SigSync: no published signature for ${email}`);
         }
     }
     catch (error) {
         console.error('SigSync could not insert the Outlook signature:', error);
+        await notify(`SigSync error: ${error.code || ''} ${error.message}`);
     }
     finally {
         event.completed();
