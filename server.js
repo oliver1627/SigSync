@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +26,22 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use("/outlook-addin", express.static(join(projectDir, "outlook-addin")));
 
-const signatures = new Map();
+const signatureStorePath = process.env.SIGSYNC_SIGNATURES_FILE || join(projectDir, "data", "signatures.json");
+const signatureStoreDir = dirname(signatureStorePath);
+if (!existsSync(signatureStoreDir)) mkdirSync(signatureStoreDir, { recursive: true });
+if (!existsSync(signatureStorePath)) writeFileSync(signatureStorePath, "{}", "utf8");
+
+function readSignatures() {
+  try {
+    return JSON.parse(readFileSync(signatureStorePath, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeSignatures(signatures) {
+  writeFileSync(signatureStorePath, JSON.stringify(signatures, null, 2), "utf8");
+}
 
 app.get("/", (_req, res) => {
   res.sendFile(join(projectDir, "index.html"));
@@ -44,7 +60,8 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/signatures/:email", (req, res) => {
-  const signature = signatures.get(String(req.params.email).toLowerCase());
+  const signatures = readSignatures();
+  const signature = signatures[String(req.params.email).trim().toLowerCase()];
   if (!signature) return res.status(404).json({ error: "Signature not found." });
   res.json(signature);
 });
@@ -55,13 +72,28 @@ app.post("/api/signatures", (req, res) => {
   if (!email || !signatureHtml) {
     return res.status(400).json({ error: "email and signatureHtml are required." });
   }
-  signatures.set(email, {
+  const signatures = readSignatures();
+  signatures[email] = {
     email,
     signatureHtml,
     profile: req.body.profile || {},
     updatedAt: new Date().toISOString(),
-  });
-  res.status(201).json({ ok: true });
+  };
+  writeSignatures(signatures);
+  res.status(201).json(signatures[email]);
+});
+
+app.get("/api/signatures", (_req, res) => {
+  res.json(Object.values(readSignatures()));
+});
+
+app.delete("/api/signatures/:email", (req, res) => {
+  const signatures = readSignatures();
+  const email = String(req.params.email).trim().toLowerCase();
+  if (!signatures[email]) return res.status(404).json({ error: "Signature not found." });
+  delete signatures[email];
+  writeSignatures(signatures);
+  res.status(204).end();
 });
 
 app.get("/api/microsoft/connect", (req, res) => {
