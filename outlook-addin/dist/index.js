@@ -34,7 +34,10 @@ function notify(message) {
 async function onNewMessageComposeHandler(event) {
     try {
         const email = Office.context.mailbox.userProfile.emailAddress;
-        const signatureHtml = await getSignature(email);
+        await notify('SigSync: step 1, signing in and fetching your signature…');
+        const signatureHtml = await Promise.race([getSignature(email),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Timed out after 20 seconds.')), 20000))]);
+        await notify('SigSync: step 2, inserting your signature…');
         if (signatureHtml) {
             await new Promise((resolve, reject) => {
                 Office.context.mailbox.item.body.setSignatureAsync(signatureHtml, { coercionType: Office.CoercionType.Html }, (result) => {
@@ -45,6 +48,7 @@ async function onNewMessageComposeHandler(event) {
                     resolve();
                 });
             });
+            await notify('SigSync: signature added automatically.');
         }
         else {
             await notify(`SigSync: no published signature for ${email}`);
