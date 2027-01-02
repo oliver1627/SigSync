@@ -922,6 +922,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button onclick="openEmployeeModal()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">+ Add Employee</button>
+          <button onclick="syncToAll()" id="btnSyncAll" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition disabled:opacity-50">Sync to all</button>
           <button onclick="syncEntraId()" id="btnSyncEntra" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">Sync Now from Entra ID</button>
         </div>
       </div>
@@ -2543,6 +2544,7 @@
           const email = (u.mail || u.userPrincipalName || u.email || '').toLowerCase();
           const existing = state.directory.find(x => (x.email || '').toLowerCase() === email);
           return {
+            ...existing,
             id: u.id || existing?.id || `u${Date.now()}${index}`,
             fullName: u.displayName || u.fullName || '',
             email: u.mail || u.userPrincipalName || u.email || '',
@@ -2559,6 +2561,7 @@
         renderDirectory();
         renderIntegration();
         showToast(`Synced ${state.directory.length} users from Entra ID.`, 'success');
+        return true;
       } catch (error) {
         state.integration.diagnostics[2] = { label: 'Entra ID user sync', status: 'error', detail: error.message };
         renderIntegration();
@@ -2616,6 +2619,40 @@
       publishSignatureToBackend(u)
         .then(() => showToast('Signature published for the Outlook add-in.', 'success'))
         .catch(error => showToast(`Saved locally, but backend sync failed: ${error.message}`, 'error'));
+    }
+    async function syncToAll() {
+      if (!confirm('Update from Entra ID, then publish the current Designer layout, logo and banner to every staff member? This replaces their published signatures.')) return;
+      const button = document.getElementById('btnSyncAll');
+      button.disabled = true;
+      button.textContent = 'Syncing…';
+      try {
+        if (!(await syncEntraId())) return;
+        const staff = state.directory.filter(u => u.email && !u.email.toUpperCase().includes('#EXT#'));
+        let done = 0;
+        const failed = [];
+        for (const u of staff) {
+          const profile = { ...state.profile, fullName: u.fullName, title: u.title, phone: u.phone, email: u.email };
+          u.signatureProfile = profile;
+          u.signatureDesign = JSON.parse(JSON.stringify(state.design));
+          u.signatureHtml = generateSignatureHtml({ dark: false, forcePlaceholders: false, profileOverride: profile });
+          try {
+            await publishSignatureToBackend(u);
+            u.signatureSyncedAt = new Date().toISOString();
+            u.status = 'Synced';
+            done++;
+          } catch (error) {
+            failed.push(`${u.email}: ${error.message}`);
+          }
+        }
+        saveDirectory();
+        renderDirectory();
+        const skipped = state.directory.length - staff.length;
+        const summary = `Published ${done} of ${staff.length} signatures. Skipped ${skipped} guest or no-email accounts.`;
+        showToast(failed.length ? `${summary} First failure: ${failed[0]}` : summary, failed.length ? 'error' : 'success');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Sync to all';
+      }
     }
     async function saveDesignerForUser() {
       const u = state.directory.find(user => user.id === designerTargetUserId);
