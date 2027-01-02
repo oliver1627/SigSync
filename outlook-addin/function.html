@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script></head>
+  <body style="font:14px Segoe UI,sans-serif;background:#fff;color:#222;padding:12px">
+    <button id="insert">Insert my signature</button>
+    <p id="status">Ready.</p>
+    <script src="/msal.js"></script>
+    <script src="./dist/index.js"></script>
+    <script>
+      document.getElementById("insert").onclick = async function () {
+        var status = document.getElementById("status"), step = "Signing in";
+        var show = function (t) { status.textContent = t; };
+        try {
+          show(step + "…");
+          var token = await getSigSyncToken(true);
+          step = "Fetching signature"; show(step + "…");
+          var r = await fetch("/api/signatures/me", { headers: { Authorization: "Bearer " + token } });
+          var data = await r.json().catch(function () { return {}; });
+          if (!r.ok) throw new Error(r.status + " " + (data.reason || data.error || ""));
+          step = "Inserting"; show(step + "…");
+          Office.context.mailbox.item.body.setSignatureAsync(data.signatureHtml, { coercionType: "html" }, function (res) {
+            show(res.status === "succeeded" ? "Signature inserted." : "Inserting failed: " + res.error.message);
+          });
+        } catch (e) {
+          show(step + " failed: " + (e.errorCode || e.code || "") + " " + e.message);
+        }
+      };
+    </script>
+  </body>
+</html>
