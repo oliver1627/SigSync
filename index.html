@@ -1842,7 +1842,7 @@
               const bg = d.socialStyle === 'outline' ? 'transparent' : d.primaryColor;
               const fg = d.socialStyle === 'outline' ? d.primaryColor : '#ffffff';
               const br = d.socialStyle === 'outline' ? `1px solid ${d.primaryColor}` : 'none';
-              return `<td style="padding-right:5px;"><a href="${url}" target="_blank" style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background-color:${bg};color:${fg};border:${br};font-size:10px;font-weight:700;text-decoration:none;">${s.short}</a></td>`;
+              return `<td style="padding-right:5px;"><table cellpadding="0" cellspacing="0" border="0"><tr><td width="22" height="22" align="center" valign="middle" bgcolor="${bg}" style="width:22px;height:22px;border-radius:11px;background-color:${bg};border:${br};"><a href="${url}" target="_blank" style="color:${fg};font-size:10px;font-weight:700;text-decoration:none;">${s.short}</a></td></tr></table></td>`;
             }).join('')}
           </tr>
         </table>
@@ -1952,7 +1952,7 @@
 
         const ctaBtn = b.ctaText ? `
           <div style="margin-top:8px;">
-            <a href="${escapeHtml(targetUrl)}"${linkTarget} style="display:inline-block;padding:6px 14px;border-radius:9999px;background-color:${d.accentColor || '#1e293b'};color:#ffffff;font-size:12px;font-weight:700;text-decoration:${linkDeco};">${escapeHtml(b.ctaText)}</a>
+            <table cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${d.accentColor || '#1e293b'}" style="padding:6px 14px;border-radius:14px;background-color:${d.accentColor || '#1e293b'};"><a href="${escapeHtml(targetUrl)}"${linkTarget} style="color:#ffffff;font-size:12px;font-weight:700;text-decoration:${linkDeco};">${escapeHtml(b.ctaText)}</a></td></tr></table>
           </div>
         ` : '';
 
