@@ -103,7 +103,7 @@
     }
   </style>
 <script src="/msal.js"></script><script src="/auth.js"></script>
-<style>#logoDropZone,#bannerDropZone{display:none!important}</style>
+<style>div:has(> #cmImagePlaceholder),label[for="cmImage"],#logoDropZone,#bannerDropZone{display:none!important}</style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
 
@@ -1081,7 +1081,11 @@
           <label for="cmHeadline" class="block text-xs font-semibold text-slate-600 mb-1">Headline</label>
           <input type="text" id="cmHeadline" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+            <label for="cmImageUrl" class="block text-xs font-semibold text-slate-600 mb-1">Banner Image URL (optional)</label>
+            <input type="url" id="cmImageUrl" pattern="https://.*" placeholder="https://example.org/banner.png" oninput="document.getElementById('cmImageData').value = this.value.trim()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="cmCta" class="block text-xs font-semibold text-slate-600 mb-1">CTA Text</label>
             <input type="text" id="cmCta" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -2234,13 +2238,14 @@
     function applyCampaign(id) {
       const c = state.campaigns.find(x => x.id === id);
       if (!c) return;
-      Object.assign(state.banner, { enabled: true, headline: c.headline, ctaText: c.ctaText, targetUrl: c.targetUrl, dataUrl: c.imageData || '' });
+      Object.assign(state.banner, { enabled: true, headline: c.headline, ctaText: c.ctaText, targetUrl: c.targetUrl, dataUrl: '', hostedUrl: /^https:/i.test(c.imageData || '') ? c.imageData : '' });
       state.design.accentColor = c.bgColor;
       bindInputs(); switchTab('designer'); showToast(`Applied ${c.name}`, 'success');
     }
     function resetCampaignImage() {
       document.getElementById('cmImage').value = '';
       document.getElementById('cmImageData').value = '';
+      document.getElementById('cmImageUrl').value = '';
       document.getElementById('cmImagePreview').classList.add('hidden');
       document.getElementById('cmImagePreview').removeAttribute('src');
       document.getElementById('cmImagePlaceholder').classList.remove('hidden');
@@ -2292,7 +2297,8 @@
       document.getElementById('cmStart').value = c.startDate;
       document.getElementById('cmEnd').value = c.endDate;
       document.getElementById('cmColor').value = c.bgColor;
-      document.getElementById('cmImageData').value = c.imageData || '';
+      document.getElementById('cmImageData').value = /^https:/i.test(c.imageData || '') ? c.imageData : '';
+      document.getElementById('cmImageUrl').value = document.getElementById('cmImageData').value;
       if (c.imageData) {
         const preview = document.getElementById('cmImagePreview');
         preview.src = c.imageData;
